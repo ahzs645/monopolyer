@@ -3,7 +3,7 @@ import {artworkHref} from './customArtwork';
 import React from 'react';
 import {TemplateBoard} from './TemplateBoard';
 import {tilePosition} from './model';
-import {SPACE_ARTWORK} from './spaceArtworks';
+import {SPACE_ARTWORK,isUprightArtwork} from './spaceArtworks';
 import * as SourceIcons from 'react-icons/fa';
 import {getCardFonts,useCardFonts} from './cardFonts';
 
@@ -46,7 +46,7 @@ function LegacyBoard({board,selected,onSelect,svgRef,interactive=true,previewSiz
   return <g key={tile.id} transform={`translate(${p.x+p.w/2} ${p.y+p.h/2}) rotate(${p.rotation}) translate(${-w/2} ${-h/2})`} onClick={interactive?()=>onSelect?.(tile.id):undefined} onKeyDown={interactive?(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(tile.id);}}:undefined} tabIndex={interactive?0:undefined} role={interactive?'button':undefined} aria-label={interactive?`Edit ${label}`:undefined} style={interactive?{cursor:'pointer'}:undefined}>
    <rect width={w} height={h} fill={board.background} stroke={board.ink} strokeWidth="1.6"/>
    {tile.kind==='property'?<><rect width={w} height="27" fill={color} stroke={board.ink} strokeWidth="1.5"/><WrappedText text={label.toUpperCase()} x={w/2} y={48} width={w-12} fontSize={10} maxLines={4} fill={board.ink} fontWeight="600"/><text x={w/2} y="121" textAnchor="middle" fontSize="11" fill={board.ink}>{board.currency}{tile.price}</text></>:corner?<g fill={board.ink}>
-    <g transform="translate(67.5 67.5) rotate(-45)"><WrappedText text={label.toUpperCase()} x={0} y={-32} width={125} fontSize={14} maxLines={2} fontWeight="bold"/>{original?<g transform={`rotate(${45-p.rotation} 0 13)`}><image href={original} x="-25" y="-12" width="50" height="50" preserveAspectRatio="xMidYMid meet"/></g>:<SourceIcon tile={tile} x="-18" y="-5" size={36} style={{color:tile.color}}/>}{tile.kind==='go'&&<text y="47" fontSize="10" textAnchor="middle">COLLECT {board.currency}200 →</text>}</g>
+    <g transform="translate(67.5 67.5) rotate(-45)"><WrappedText text={label.toUpperCase()} x={0} y={-32} width={125} fontSize={14} maxLines={2} fontWeight="bold"/>{original?<g transform={!tile.customArtwork&&isUprightArtwork(tile.artwork)?undefined:`rotate(${45-p.rotation} 0 13)`}><image href={original} x="-25" y="-12" width="50" height="50" preserveAspectRatio="xMidYMid meet"/></g>:<SourceIcon tile={tile} x="-18" y="-5" size={36} style={{color:tile.color}}/>}{tile.kind==='go'&&<text y="47" fontSize="10" textAnchor="middle">COLLECT {board.currency}200 →</text>}</g>
    </g>:<><WrappedText text={label.toUpperCase()} x={w/2} y={22} width={w-10} fontSize={9.5} maxLines={3} fill={board.ink} fontWeight="600"/>{original?<image href={original} x={w/2-23} y="59" width="46" height="47" preserveAspectRatio="xMidYMid meet"/>:<SourceIcon tile={tile} x={w/2-17} y="61" size={34} style={{color:tile.kind==='event'?([7,22,36].includes(tile.id)?board.decks.chance.color:board.decks.chest.color):tile.color}}/>}{tile.price>0&&<text x={w/2} y="121" fontSize="11" textAnchor="middle" fill={board.ink}>{board.currency}{tile.price}</text>}</>}
    {interactive&&selected===tile.id&&<rect x="3" y="3" width={w-6} height={h-6} fill={board.accent} fillOpacity=".12" stroke={board.accent} strokeWidth="4" pointerEvents="none"/>}
   </g>;

@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {createBoard} from '../../src/model.js';
+import {SPACE_ARTWORK as ART} from '../../src/spaceArtworks.js';
 async function ready(page,board){await page.addInitScript(b=>{localStorage.setItem('monopolyer.design.v1',JSON.stringify(b));sessionStorage.setItem('monopolyer.advanced','1');sessionStorage.setItem('monopolyer.editor','1');},board);await page.goto('./');await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Spaces',exact:true}).click();}
 const corner=(page,id)=>page.locator(`.board-wrap .game-board [data-redrawn-corner="${id}"]`);
 // Interior of each corner's artwork square, inside its border lines.
@@ -21,8 +22,12 @@ test('the jail and go-to-jail corners are redrawn, linked and stay inside their 
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:/^Vector SVG board/}).click();const svg=await readFile(await (await pending).path(),'utf8');expect(svg).not.toMatch(/<image\b/);expect(svg.match(/data-redrawn-corner=/g)).toHaveLength(2);
 });
 test('redrawn corner art and uploaded SVGs export on transport deeds',async({page})=>{
- const board=createBoard('over-the-edge');board.tiles[5].artwork='policeRedrawn';board.tiles[15].artwork='jail';board.tiles[25].customArtwork={kind:'svg',name:'logo.svg',data:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0Z" fill="#123456"/></svg>'};await ready(page,board);
+ const board=createBoard('over-the-edge');board.tiles[5].artwork='policeRedrawn';board.tiles[15].artwork='jail';for(const [id,art] of [[12,'go'],[28,'parking'],[35,'chance']])board.tiles[id].artwork=art;board.tiles[25].customArtwork={kind:'svg',name:'logo.svg',data:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0Z" fill="#123456"/></svg>'};await ready(page,board);
  await page.getByRole('button',{name:'Property deeds',exact:true}).click();await page.getByRole('button',{name:'Show all deeds',exact:true}).click();await expect(page.locator('.template-card [data-deed-source-artwork="policeRedrawn"]')).toHaveCount(1);
  await page.getByRole('button',{name:'Get print files',exact:true}).click();
- for(const label of [/^Property deeds 28/,/^Vector property deeds/]){const pending=page.waitForEvent('download');await page.getByRole('button',{name:label}).click();expect((await readFile(await (await pending).path())).subarray(0,4).toString()).toBe('%PDF');}
+ for(const label of [/^Property deeds 28/,/^Vector property deeds/,/^Vector print-shop board/]){const pending=page.waitForEvent('download');await page.getByRole('button',{name:label}).click();expect((await readFile(await (await pending).path())).subarray(0,4).toString()).toBe('%PDF');}
+});
+test('illustrations reused on other spaces have transparent backgrounds',async({page})=>{
+ await page.goto('./');const corners=await page.evaluate(async art=>Object.fromEntries(await Promise.all(Object.entries(art).map(async([key,src])=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=c.height=200;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,200,200);return [key,[[0,0],[199,0],[0,199],[199,199]].map(([x,y])=>ctx.getImageData(x,y,1,1).data[3])];}))),ART);
+ for(const key of ['go','parking','chance','jail','police'])expect(corners[key],key).toEqual([0,0,0,0]);
 });
