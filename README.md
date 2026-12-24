@@ -21,7 +21,7 @@ A browser-based studio for making a custom property-trading board game, built fr
 
 ## Saving a design
 
-**Start with a template → Over the EdgeOPOLY** loads the actual supplied newspaper wordmark, green OPOLY suffix and dark tagline, together with the uploaded NUGSSOPOLY project’s properties, prices, groups, decks and bill settings. The saved Over The Edge and Residence Parking Lot names and custom bill heading are retained. Logo title setup offers original logo colors, recoloring, whole-title scale, suffix size and suffix baseline alignment.
+**Start with a template → Over the EdgeOPOLY** loads the actual supplied newspaper wordmark, green OPOLY suffix and dark tagline, together with the uploaded NUGSSOPOLY project’s properties, prices, groups, decks and bill settings. The saved Over The Edge and Residence Parking Lot names and custom bill heading are retained. Its jail corner is the **President’s Office**, and **Go to President’s Office** points to it. Logo title setup offers original logo colors, recoloring, whole-title scale, suffix size and suffix baseline alignment.
 
 In **Cards**, select a deck, then choose **Card design → Classic illustrated**. **Card paper color** changes that deck’s card fronts; **Deck color** remains its board marker/back color. **Show card titles** controls whether the editable title prints above the instruction. **Card illustration** chooses the source art for the selected card or text only. Both designs use the same editable wording and dynamic board-name placeholders. Illustration selections remain attached to cards when another card is removed. Design, paper and artwork choices are included in autosave, JSON projects, share links and SVG/PDF exports. The source repository supplies illustrations only; the classic card composition is recreated with editable text rather than presented as an exact original card scan.
 
@@ -61,6 +61,12 @@ In **Spaces**, choose a space and use the icon grid or **Search more icons** to 
 **Upload or paste artwork** replaces any of the 18 existing board icons with an SVG, PNG, JPEG, WebP or GIF (first frame). Upload a file, focus the artwork box and press Ctrl+V / ⌘V, use **Paste from clipboard**, or paste SVG markup and choose **Apply SVG**. **Copy artwork** copies the current upload for pasting into another space. Clipboard access depends on the browser; file upload and the SVG markup field remain available. Images fit inside the existing slot without stretching or moving text. Removing an upload restores the previous illustration/icon. Uploads are limited to 5 MB and raster inputs are resized to at most 768 pixels to keep projects manageable; SVGs use the existing 200 KB sanitization. SVG uploads retain vector shapes. Raster uploads remain raster in source-matched files and are rejected by vector exports; the main kit button chooses the source-matched kit when raster icons are present.
 
 Space names update immediately. Text retains the source center and rotation, measures its actual font/glyph widths, wraps, and shrinks to fit the original label area. Use line breaks in the space-name box for explicit line breaks. Complete wording is retained. Prices stay at their separate source anchors. Transport and utility symbol changes also update the matching deed illustration without moving its title, rent table or mortgage text. Saved projects and share links retain the symbol, color and multiline name. The supplied-font limitations below still apply to exact new lettering.
+
+### Jail and Go to Jail corners
+
+Over the EdgeOPOLY and Northern Health use redrawn vector corners: a straight barred window and a new officer, with every caption centered on the corner’s diagonal and sized to stay clear of the artwork and borders. The campus and Photoshop boards keep the supplied source pixels; choose **Original art → Office window, redrawn** (space 10) or **Go to office officer, redrawn** (space 30) to use the new corners there. The drawings are in `src/cornerArtwork.js`.
+
+Renaming the jail space also renames **Go to …**, and event cards and rules that mention `{{jail}}`. Giving space 30 its own wording unlinks it; naming it “Go to” plus the jail’s name links it again.
 
 ### Vector exports
 

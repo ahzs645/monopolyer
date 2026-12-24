@@ -5,7 +5,7 @@ import {artworkHref} from './customArtwork';
 import React,{useId} from 'react';
 import {template,norm,getBoardSource} from './boardSource';
 import {getCardFonts,useCardFonts} from './cardFonts';
-import {ORIGINAL_ARTWORK} from './reference-assets/artwork';
+import {SPACE_ARTWORK} from './spaceArtworks';
 import {iconGeometry} from './spaceIcons';
 import {fitText,nativeTextMetrics} from './textLayout';
 export function templateTileRect(id){
@@ -17,12 +17,16 @@ export function templateTileRect(id){
  const i=id-31;return {x:5186,y:ys[i],w:814,h:ys[i+1]-ys[i]};
 }
 const Bitmap=({a,...props})=><image href={a.src} x={a.x} y={a.y} width={a.w} height={a.h} {...props}/>;
-function Label({value,box,rotation=0,color='#000000',fontSize=66,maxWidth=440,maxHeight=230,font='KabobLight',bold=false,field='label',contain=false,singleLine=false,tracking=0,lineSpacing=1.04}){
+function Label({value,box,rotation=0,color='#000000',fontSize=66,maxWidth=440,maxHeight=230,font='KabobLight',bold=false,field='label',contain=false,singleLine=false,tracking=0,lineSpacing=1.04,diagonal}){
  const inkId='label'+useId().replace(/[^a-zA-Z0-9]/g,'');const x=(box[0]+box[2])/2,y=(box[1]+box[3])/2;
  const nativeFont=!!getCardFonts()[font],italic=!nativeFont&&font==='HelveticaNeue-BoldItalic';
  const glyphMode=!nativeFont&&font==='KabobLight'&&[...norm(value)].every(c=>c===' '||template.glyphs[c]);
  const measure=(text,size)=>glyphMode?[...text].reduce((n,c)=>n+(c===' '?size*.35:template.glyphs[c].w*size/66),0)+Math.max(0,text.length-1)*size*.015:nativeTextMetrics(text,size,font,!nativeFont&&bold,italic,tracking?'none':'auto').width+Math.max(0,text.length-1)*size*tracking;
- const layout=fitText(value,{width:maxWidth,height:maxHeight,fontSize,measure,singleLine,lineHeight:lineSpacing});let size=layout.size,lineHeight=layout.lineHeight;
+ const fit=width=>fitText(value,{width,height:maxHeight,fontSize,measure,singleLine,lineHeight:lineSpacing});
+ // On a corner diagonal, lines further from the centre have less room. Shrink to
+ // fit, trying narrower wraps so long names stay as large as possible.
+ const fitDiagonal=width=>{const l=fit(width);let {size}=l;while(size>1&&l.lines.some((line,i)=>measure(line,size)/2+Math.abs(diagonal.offset+(i-(l.lines.length-1)/2)*size*lineSpacing)+size*.38>diagonal.limit))size*=.98;return {...l,size,lineHeight:size*lineSpacing};};
+ const layout=diagonal?[1,.85,.7,.55,.4].map(k=>fitDiagonal(maxWidth*k)).reduce((a,b)=>b.size>a.size*1.02?b:a):fit(maxWidth);let size=layout.size,lineHeight=layout.lineHeight;
  if(contain){const angle=rotation*Math.PI/180,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle)),w=c*layout.width+s*layout.height,h=s*layout.width+c*layout.height;const factor=Math.min(1,(box[2]-box[0])/Math.max(.001,w),(box[3]-box[1])/Math.max(.001,h));size*=factor;lineHeight*=factor;}
  return <g aria-label={norm(value)} data-text-field={field} data-anchor-x={x} data-anchor-y={y} data-rotation={rotation} data-slot-width={maxWidth} data-slot-height={maxHeight} transform={`translate(${x} ${y}) rotate(${rotation})`} fill={color}><defs><filter id={inkId} colorInterpolationFilters="sRGB"><feFlood floodColor={color}/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
  {layout.lines.map((text,i)=>{
@@ -48,8 +52,25 @@ export function iconSlot(id,art){
  const rotation=id===20?135:id===30?225:id<10?0:id<20?90:id<30?180:270;
  const available=Math.min(a.w,a.h)*((id===20||id===30)?0.7:1);return {x:a.x+(a.w-available)/2,y:a.y+(a.h-available)/2,w:available,h:available,rotation};
 }
+// Redrawn corners put everything on one diagonal: caption, artwork, then name.
+// `reach` is the distance from the centre to the square's corner on that axis.
+const REDRAWN_CORNERS={
+ 10:{cx:520,cy:5486.5,reach:400,rotation:45,clear:[0,5205,803,6000],caption:{text:'IN',offset:-190,fontSize:62},art:{offset:-28,size:290},name:{offset:172,fontSize:66,maxWidth:420,maxHeight:130}},
+ 30:{cx:5593,cy:402,reach:553,rotation:225,clear:[5197,0,6000,793],caption:{text:'GO TO',offset:-325,fontSize:88},art:{offset:-62,size:420},name:{offset:262,fontSize:88,maxWidth:560,maxHeight:190}},
+};
+const onDiagonal=({cx,cy,rotation},offset)=>{const a=rotation*Math.PI/180;return [cx-offset*Math.sin(a),cy+offset*Math.cos(a)];};
+function RedrawnCorner({tile,name,color}){
+ const corner=REDRAWN_CORNERS[tile.id],{reach,rotation,caption,art,name:slot}=corner;
+ const line=(value,{offset,...options},field)=>{const [x,y]=onDiagonal(corner,offset);return <Label value={value} box={[x,y,x,y]} rotation={rotation} color={color} field={field} diagonal={{offset,limit:reach-34}} {...options}/>;};
+ const {text,...captionSlot}=caption,[x,y]=onDiagonal(corner,art.offset);
+ return <g data-redrawn-corner={tile.id}>
+  {tile.id===10&&<><path d="M217 5205H237V5768H803V5788H217Z" fill={color}/><Label value="JUST" box={[114,5486,114,5486]} rotation={90} fontSize={70} color={color} field="corner-caption"/><Label value="VISITING" box={[520,5888,520,5888]} fontSize={70} color={color} field="corner-caption"/></>}
+  <ChangedIcon tile={tile} slot={{x:x-art.size/2,y:y-art.size/2,w:art.size,h:art.size,rotation}} color={tile.color}/>
+  {line(text,captionSlot,'corner-caption')}{line(name,slot,'space-name')}
+ </g>;
+}
 function ChangedIcon({tile,slot,color}){
- const {x,y,w,h,rotation}=slot,size=Math.min(w,h),geometry=iconGeometry(tile);const original=artworkHref(tile.customArtwork)||ORIGINAL_ARTWORK[tile.artwork];
+ const {x,y,w,h,rotation}=slot,size=Math.min(w,h),geometry=iconGeometry(tile);const original=artworkHref(tile.customArtwork)||SPACE_ARTWORK[tile.artwork];
  return <g data-space-icon={tile.id} data-icon-name={tile.customArtwork?'uploaded-artwork':original?tile.artwork:geometry.name} data-custom-artwork={tile.customArtwork?.kind} data-icon-rotation={rotation} data-icon-center-x={x+w/2} data-icon-center-y={y+h/2} transform={`translate(${x+w/2} ${y+h/2}) rotate(${rotation})`} color={color}>
  {original?<image href={original} x={-size/2} y={-size/2} width={size} height={size} preserveAspectRatio="xMidYMid meet"/>:<svg x={-size/2} y={-size/2} width={size} height={size} viewBox={geometry.viewBox.join(' ')} fill="currentColor">{geometry.paths.map((d,i)=><path key={i} d={d}/>)}</svg>}</g>;
 }
@@ -61,6 +82,15 @@ export function TemplateBoard({board,selected,onSelect,svgRef,interactive=true,p
  const deckName=id=>[7,22,36].includes(id)?board.decks.chance.name:[2,17,33].includes(id)?board.decks.chest.name:board.tiles[id].name;
  for(const tile of board.tiles){const original=source.tiles[tile.id],f=template.fields[tile.id]||{},name=deckName(tile.id);const art=template.art[tile.id];const slot=iconSlot(tile.id,art);const iconChanged=!!slot&&(tile.customArtwork|| (art?tile.artwork!==original.artwork:!!tile.artwork||tile.icon!==original.icon||tile.faIcon!==original.faIcon));
   if(tile.kind==='property'&&tile.group!==original.group){const r=templateTileRect(tile.id),a=template.colors[original.group];patches.push(<svg key={'group'+tile.id} data-property-group-override={tile.id} x={r.x} y={r.y} width={r.w} height={r.h} viewBox={`${r.x} ${r.y} ${r.w} ${r.h}`} overflow="hidden"><rect x={a.x} y={a.y} width={a.w} height={a.h} fill={board.groups[tile.group]} mask={`url(#${uid}color${original.group})`}/></svg>);}
+  // An untouched jail or officer keeps the source pixels. The redrawn artwork, or
+  // a replaced jail icon with a new name, uses the diagonal layout instead.
+  if(tile.id===10||tile.id===30){
+   const redrawn=!tile.customArtwork&&['jailRedrawn','policeRedrawn'].includes(tile.artwork);
+   if(redrawn||(tile.id===10&&iconChanged&&norm(name)!==norm(original.name))){
+    clear(REDRAWN_CORNERS[tile.id].clear);if(tile.id===10)patches.push(<rect key="jail-floor" x="237" y="5205" width="566" height="563" fill="#f57f23"/>);
+    overlays.push(<RedrawnCorner key={'corner'+tile.id} tile={tile} name={tile.id===30?name.replace(/^go to /i,''):name} color={board.ink}/>);continue;
+   }
+  }
   if(iconChanged){
    const areas=tile.id===0?[art[1]]:tile.id===10?[{x:240,y:5208,w:571,h:558}]:(art||[]);
    const pad=tile.id===20||tile.id===30?12:0;for(const a of areas)clear([a.x-pad,a.y-pad,a.x+a.w+pad,a.y+a.h+pad],tile.id===10?'#f57f23':board.background);

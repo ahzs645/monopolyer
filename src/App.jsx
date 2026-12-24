@@ -7,7 +7,7 @@ import {SpaceArtwork} from './SpaceArtwork';
 import {MoneyPreview} from './MoneyPreview';
 import React,{useState,useEffect,useRef,useReducer,useId} from 'react';
 import {ArrowUpRight,ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,Download,Upload,Link,Undo2,Redo2,Palette,LayoutGrid,Layers,Coins,Printer, X,Plus,Trash2,Info,FolderOpen,ImagePlus,Maximize2,Minimize2,Package,FileJson,BookOpen,Eye} from 'lucide-react';
-import {createBoard,OPOLY_TITLE_SETUP,GROUP_NAMES,deedTiles,expandText,moneyTotal,boardSizeMm} from './model';
+import {createBoard,renameTile,goToFollowsJail,OPOLY_TITLE_SETUP,GROUP_NAMES,deedTiles,expandText,moneyTotal,boardSizeMm} from './model';
 import {boardFontStatus} from './boardSource';
 import {Board} from './Board';
 import {sanitizeLogo,prepareBoard,encodeBoard,decodeBoard,makeShareUrl,loadLocal,saveLocal,download,fileName} from './storage';
@@ -71,7 +71,7 @@ export default function App(){
   const frame=requestAnimationFrame(()=>{const stage=document.querySelector('.preview-stage'),card=stage?.querySelector(`[data-space-editor="${selected}"]`);if(!stage||!card)return;const s=stage.getBoundingClientRect(),c=card.getBoundingClientRect();if(c.top<s.top||c.bottom>s.bottom)stage.scrollTo({top:stage.scrollTop+c.top-s.top-16,behavior:'smooth'});});
   return()=>cancelAnimationFrame(frame);
  },[tab,view,selected]);
- const updateTile=(key,value)=>setBoard(b=>({...b,tiles:b.tiles.map((t,i)=>i===selected?{...t,[key]:value}:t)}));
+ const updateTile=(key,value)=>setBoard(b=>key==='name'?renameTile(b,selected,value):({...b,tiles:b.tiles.map((t,i)=>i===selected?{...t,[key]:value}:t)}));
  const updateDeck=(key,value)=>setBoard(b=>({...b,decks:{...b.decks,[deckKey]:{...b.decks[deckKey],[key]:value}}}));
  const updateCard=(key,value)=>updateDeck('cards',deck.cards.map((c,i)=>i===cardIndex?{...c,[key]:value}:c));
  const changeCardAppearance=appearance=>setBoard(b=>({...b,decks:{...b.decks,[deckKey]:{...b.decks[deckKey],appearance,cards:b.decks[deckKey].cards.map((c,i)=>appearance==='classic'&&!c.illustration?{...c,illustration:defaultIllustration(deckKey,i)}:c)}}}));
@@ -145,6 +145,7 @@ export default function App(){
  <Field label="Choose a space"><select value={selected} onChange={e=>onTileSelect(Number(e.target.value))}>{board.tiles.map(t=><option value={t.id} key={t.id}>{String(t.id).padStart(2,'0')} · {t.name}</option>)}</select></Field>
  <div className="space-meta"><span style={{background:tile.kind==='property'?board.groups[tile.group]:tile.color}}/>{tile.kind==='property'?`GROUP ${tile.group+1} · ${board.groups[tile.group].toUpperCase()}`:tile.kind.toUpperCase()}<div/><button aria-label="Previous space" onClick={()=>onTileSelect((selected+39)%40)}><ChevronLeft size={16}/></button><button aria-label="Next space" onClick={()=>onTileSelect((selected+1)%40)}><ChevronRight size={16}/></button></div>
  {tile.kind==='event'?<div className="callout"><Info size={17}/><p>Event-space names and colors follow their deck. Edit them in <button className="text-button" onClick={()=>changeTab('cards')}>Cards</button>.</p></div>:<Field label="Space name" hint="Text stays in its original position and fits automatically. Use a new line to control the break."><textarea rows="2" maxLength={60} value={tile.name} onChange={e=>updateTile('name',e.target.value)}/></Field>}
+ {(tile.id===10||tile.id===30)&&<p className="muted">{goToFollowsJail(board)?`Linked: “${board.tiles[30].name.replace(/\s+/g,' ')}” follows the name of space 10.`:`Space 30 has its own wording. Name it “Go to ${board.tiles[10].name.replace(/\s+/g,' ')}” to link it to space 10 again.`}</p>}
  {tile.kind==='property'&&<Field label="Property group"><select value={tile.group} onChange={e=>updateTile('group',Number(e.target.value))}>{GROUP_NAMES.map((g,i)=><option value={i} key={g}>Group {i+1} · {board.groups[i].toUpperCase()}</option>)}</select></Field>}
  {tile.kind!=='property'&&<SpaceArtwork key={selected} board={board} tile={tile} onChange={fn=>setBoard(b=>({...b,tiles:b.tiles.map(t=>t.id===selected?fn(t):t)}))} onNotice={setNotice}/>}
  {tile.kind==='property'&&<div className="selected-group-color"><strong>Color for all properties in group {tile.group+1}</strong><GroupColorControl compact label="Selected property group" color={board.groups[tile.group]} onChange={value=>setBoard(b=>({...b,groups:b.groups.map((c,i)=>i===tile.group?value:c)}))}/></div>}

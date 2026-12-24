@@ -50,7 +50,7 @@ async function paintCard(doc,art,x,y,w,h){
  for(const o of art.ops){
   if(o.type==='image'){
    const bx=x+o.x*sx,by=y+o.y*sy,bw=o.w*sx,bh=o.h*sy;
-   if(o.customArtwork==='svg'){await import('svg2pdf.js');const svg=new DOMParser().parseFromString(decodeURIComponent(o.src.slice(o.src.indexOf(',')+1)),'image/svg+xml').documentElement;await doc.svg(svg,{x:bx,y:by,width:bw,height:bh});}
+   if(o.customArtwork==='svg'){const {svg2pdf}=await import('svg2pdf.js');const svg=new DOMParser().parseFromString(decodeURIComponent(o.src.slice(o.src.indexOf(',')+1)),'image/svg+xml').documentElement;await svg2pdf(svg,doc,{x:bx,y:by,width:bw,height:bh});}
    else if(o.customArtwork){const props=doc.getImageProperties(o.src),scale=Math.min(bw/props.width,bh/props.height),iw=props.width*scale,ih=props.height*scale;doc.addImage(o.src,props.fileType,bx+(bw-iw)/2,by+(bh-ih)/2,iw,ih,undefined,'FAST');}
    else doc.addImage(o.src,'PNG',bx,by,bw,bh,undefined,'FAST');
   }

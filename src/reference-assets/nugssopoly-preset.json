@@ -217,8 +217,8 @@
     {
       "id": 10,
       "kind": "jail",
-      "name": "Dean’s Office",
-      "artwork": "jail",
+      "name": "President’s Office",
+      "artwork": "jailRedrawn",
       "icon": "lock",
       "color": "#205847",
       "price": 0,
@@ -605,8 +605,8 @@
     {
       "id": 30,
       "kind": "gotojail",
-      "name": "Go to Dean’s Office",
-      "artwork": "police",
+      "name": "Go to President’s Office",
+      "artwork": "policeRedrawn",
       "icon": "gavel",
       "color": "#205847",
       "price": 0,
