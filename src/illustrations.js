@@ -1,8 +1,9 @@
 import traced from './reference-assets/traced-artwork.json' with {type:'json'};
 // Illustrations drawn upright; the board rotates them to suit each space. The
 // officer, GO, car and book are traced by scripts/trace-standalone-artwork.py,
-// the information sign is its source vector, and the jail window is drawn here.
+// the information and parking signs are their source vectors, and the jail window is drawn here.
 const uri=svg=>`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 export const OFFICER=uri(traced.officer),GO_LETTERING=uri(traced.go),PARKING_CAR=uri(traced.parking),BOOK=uri(traced.book);
 export const INFORMATION=uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 66" width="264" height="264"><path d="M33,1C15.3,1,1,15.3,1,33s14.3,32,32,32s32-14.3,32-32S50.7,1,33,1z M33,9c2.2,0,4,1.8,4,4s-1.8,4-4,4s-4-1.8-4-4S30.8,9,33,9z M43,53H23v-8h6V28h-4v-8h7.9H37v25h6V53z"/></svg>');
+export const PARKING_SIGN=uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1.5 125.3 125.3" width="250" height="250"><path fill="#231f20" d="m109.63 122.89c8.148 0 14.766-6.617 14.766-14.773v-94.022c0-8.156-6.617-14.75-14.766-14.75h-94.013c-8.156 0-14.758 6.594-14.758 14.75v94.016c0 8.156 6.602 14.773 14.758 14.773h94.013z"/><path fill="#ffffff" d="m71.32 59.363c7.008 0 12.695-5.695 12.695-12.695 0-7.031-5.688-12.719-12.695-12.719l-18.727-0.031v25.445h18.727zm-0.265-41.07c15.867 0 28.711 12.844 28.711 28.688 0 15.875-12.844 28.711-28.711 28.711l-18.461-0.023v27.25h-16.539v-84.627h35z"/></svg>');
 export const JAIL_WINDOW=uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><g stroke="#000000" stroke-linejoin="round" stroke-linecap="round"><rect x="26" y="56" width="348" height="288" rx="8" fill="#ffffff" stroke-width="16"/>${[110,200,290].map(x=>`<path d="M${x} 48V352" fill="none" stroke-width="18"/>`).join('')}</g></svg>`);

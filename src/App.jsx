@@ -3,7 +3,7 @@ import {presentedLogo} from './brandTitle';
 import {billHeading,MONEY_COLORS} from './moneyArtwork';
 import {BillFontControls,useBillFont} from './billHeadingFont';
 import {GroupPalette,GroupColorControl} from './GroupColorControl';
-import {SpaceArtwork} from './SpaceArtwork';
+import {SpaceArtwork,CardArtworkChoice} from './SpaceArtwork';
 import {MoneyPreview} from './MoneyPreview';
 import React,{useState,useEffect,useRef,useReducer,useId} from 'react';
 import {ArrowUpRight,ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,Download,Upload,Link,Undo2,Redo2,Palette,LayoutGrid,Layers,Coins,Printer, X,Plus,Trash2,Info,FolderOpen,ImagePlus,Maximize2,Minimize2,Package,FileJson,BookOpen,Eye} from 'lucide-react';
@@ -57,7 +57,7 @@ export default function App(){
  const enterEditor=()=>{setWelcome(false);try{sessionStorage.setItem('monopolyer.editor','1');}catch{}};
  const svgRef=useRef(),uploadRef=useRef(),importRef=useRef();const setBoard=value=>dispatch({type:'edit',value});const set=(key,value)=>setBoard(b=>({...b,[key]:value}));
  const setTitleColor=value=>setBoard(b=>({...b,titleColor:value,titleLogoOriginalColors:false}));
- const hasRasterArtwork=board.tiles.some(t=>t.customArtwork?.kind==='raster');
+ const hasRasterArtwork=board.tiles.some(t=>[t,t.cardArt].some(a=>a?.customArtwork?.kind==='raster'));
  const tile=board.tiles[selected],deck=board.decks[deckKey],card=deck.cards[Math.min(cardIndex,deck.cards.length-1)];
  useEffect(()=>setCardIndex(i=>Math.min(i,deck.cards.length-1)),[deckKey,deck.cards.length]);
  useEffect(()=>{
@@ -151,6 +151,7 @@ export default function App(){
  {tile.kind==='property'&&<div className="selected-group-color"><strong>Color for all properties in group {tile.group+1}</strong><GroupColorControl compact label="Selected property group" color={board.groups[tile.group]} onChange={value=>setBoard(b=>({...b,groups:b.groups.map((c,i)=>i===tile.group?value:c)}))}/></div>}
  {['property','rail','utility','tax'].includes(tile.kind)&&<Field label={tile.kind==='tax'?'Tax amount':'Purchase price'}><NumberInput value={tile.price} onChange={v=>updateTile('price',v)}/></Field>}
  {['property','rail','utility'].includes(tile.kind)&&<><Field label="Mortgage value"><NumberInput value={tile.mortgage} onChange={v=>updateTile('mortgage',v)}/></Field><div className="subheading"><h3>On the deed</h3><button className="text-button" onClick={()=>{setDeedScope('selected');setView('deeds');}}>Preview <Eye size={13}/></button></div>
+ {tile.kind!=='property'&&<CardArtworkChoice key={`card${selected}`} board={board} tile={tile} onChange={fn=>setBoard(b=>({...b,tiles:b.tiles.map(t=>t.id===selected?fn(t):t)}))} onNotice={setNotice}/>}
  {tile.kind==='property'?<><div className="rent-grid">{['Base rent','1 house','2 houses','3 houses','4 houses','Hotel'].map((s,i)=><Field label={s} key={s}><NumberInput value={tile.rents[i]} onChange={v=>updateTile('rents',tile.rents.map((r,j)=>j===i?v:r))}/></Field>)}</div><Field label="House / hotel cost"><NumberInput value={tile.houseCost} onChange={v=>updateTile('houseCost',v)}/></Field></>:tile.kind==='rail'?<div className="rent-grid">{[1,2,3,4].map((n,i)=><Field label={`${n} transport${n>1?'s':''} owned`} key={n}><NumberInput value={tile.rents[i]} onChange={v=>updateTile('rents',tile.rents.map((r,j)=>j===i?v:r))}/></Field>)}</div>:<p className="muted">Utility rent is 4× the dice total for one utility, or 10× for both.</p>}</>}
  <div className="callout"><Link size={17}/><p>Your board and property deeds stay in sync as you edit.</p></div><button className="next-step" onClick={()=>changeTab('cards')}><span>Next: customize cards</span><ArrowRight size={17}/></button></>}
  {tab==='cards'&&<><div className="section-heading"><span className="step">03 / PLOT TWISTS INCLUDED</span><h2>Deal in your story</h2><p>Original 900 × 525 card-template proportions and editable text.</p></div>

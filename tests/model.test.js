@@ -28,8 +28,8 @@ describe('game projects',()=>{
 });
 describe('printable game kit',()=>{
  it('paginates all fronts, mirrored backs, money, and buildings on A4',async()=>{
-  // The utility cards' SVG illustrations need a browser; jail-corners.spec.js covers that PDF.
-  const b=createBoard('campus');for(const id of [12,28])b.tiles[id].artwork='none';b.money.style='studio';expect((await propertyPdf(b)).getNumberOfPages()).toBe(4);expect((await propertyPdf(b,true)).getNumberOfPages()).toBe(4);expect((await eventsPdf(b)).getNumberOfPages()).toBe(4);expect((await eventsPdf(b,true)).getNumberOfPages()).toBe(4);expect(moneyPdf(b).getNumberOfPages()).toBe(7);expect(buildingsPdf(b).getNumberOfPages()).toBe(2);expect(rulesPdf(b).getNumberOfPages()).toBeGreaterThanOrEqual(1);
+  // The transport and utility cards' SVG illustrations need a browser; jail-corners.spec.js covers that PDF.
+  const b=createBoard('campus');for(const id of [5,12,15,25,28,35])b.tiles[id].artwork='none';b.money.style='studio';expect((await propertyPdf(b)).getNumberOfPages()).toBe(4);expect((await propertyPdf(b,true)).getNumberOfPages()).toBe(4);expect((await eventsPdf(b)).getNumberOfPages()).toBe(4);expect((await eventsPdf(b,true)).getNumberOfPages()).toBe(4);expect(moneyPdf(b).getNumberOfPages()).toBe(7);expect(buildingsPdf(b).getNumberOfPages()).toBe(2);expect(rulesPdf(b).getNumberOfPages()).toBeGreaterThanOrEqual(1);
  });
  it('handles edited decks with partial pages independently',async()=>{const b=createBoard();b.decks.chance.cards=b.decks.chance.cards.slice(0,1);expect((await eventsPdf(b)).getNumberOfPages()).toBe(3);});
  it('rejects empty money print jobs with a helpful message',()=>{const b=createBoard();b.money.style='studio';b.money.quantities.fill(0);expect(()=>moneyPdf(b)).toThrow('at least one');});
