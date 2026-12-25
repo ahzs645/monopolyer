@@ -29,5 +29,12 @@ test('redrawn corner art and uploaded SVGs export on transport deeds',async({pag
 });
 test('illustrations reused on other spaces have transparent backgrounds',async({page})=>{
  await page.goto('./');const corners=await page.evaluate(async art=>Object.fromEntries(await Promise.all(Object.entries(art).map(async([key,src])=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=c.height=200;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,200,200);return [key,[[0,0],[199,0],[0,199],[199,199]].map(([x,y])=>ctx.getImageData(x,y,1,1).data[3])];}))),ART);
- for(const key of ['go','parking','chance','jail','police'])expect(corners[key],key).toEqual([0,0,0,0]);
+ for(const key of ['go','parking','chance','jail','police','information','book'])expect(corners[key],key).toEqual([0,0,0,0]);
+});
+test('Student Services and Bookstore cards show the sign and book right side up',async({page})=>{
+ await ready(page,createBoard('over-the-edge'));await page.getByRole('button',{name:'Property deeds',exact:true}).click();await page.getByRole('button',{name:'Show all deeds',exact:true}).click();
+ for(const [name,art] of [['Student Services','information'],['Bookstore','book']])await expect(page.getByLabel(`${name} Photoshop deed layout`,{exact:true}).locator('[data-deed-source-artwork]')).toHaveAttribute('data-deed-source-artwork',art);
+ const ink=await page.evaluate(async art=>{const read=async(src,w,h)=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);const d=ctx.getImageData(0,0,w,h).data;return (x0,y0,x1,y1)=>{let n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)n+=d[(y*w+x)*4+3]>127;return n/((x1-x0)*(y1-y0));};};const sign=await read(art.information,66,66),book=await read(art.book,100,56);return {dot:sign(31,11,35,15),gap:sign(31,18,35,19),stem:sign(33,30,36,44),spineTop:book(49,10,51,30),bottomLeft:book(0,46,8,56),topLeft:book(0,0,8,10)};},ART);
+ expect(ink.dot).toBe(0);expect(ink.gap).toBe(1);expect(ink.stem).toBe(0);expect(ink.spineTop).toBeGreaterThan(.5);expect(ink.bottomLeft).toBeGreaterThan(ink.topLeft);
+ await page.getByRole('button',{name:'Get print files',exact:true}).click();const pending=page.waitForEvent('download');await page.getByRole('button',{name:/^Property deeds 28/}).click();const pdf=(await readFile(await (await pending).path())).toString('latin1');expect(pdf.startsWith('%PDF')).toBe(true);expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(4);
 });

@@ -1,9 +1,9 @@
-"""Trace the standalone officer, GO and Free Parking illustrations to SVG paths.
+"""Trace the standalone officer, GO, Free Parking and book illustrations to SVG paths.
 
   python scripts/trace-standalone-artwork.py /path/to/officer.jpg
 
-The officer is traced from the supplied reference image. GO and the car come
-from the source board's own artwork, without the caption fragments beside them.
+The officer is traced from the supplied reference image. GO, the car and
+the book come from the source board's own artwork, without the caption fragments beside them.
 Requires Pillow, NumPy, SciPy and potracer.
 """
 import base64,io,json,sys
@@ -44,12 +44,17 @@ def board_art(space,index):
  saturated=(rgb.max(2).astype(int)-rgb.min(2)>100)&alpha
  keep=[i for i in range(1,count+1) if saturated[labels==i].sum()>500]  # captions are plain black
  return layers(rgb,np.isin(labels,keep),.5),a.shape
+def ink_art(space):
+ image=Image.open(io.BytesIO(base64.b64decode(board['art'][str(space)][0]['src'].split(',')[1]))).convert('RGBA')
+ alpha=np.pad(np.asarray(image)[...,3]>127,4);return f'<path fill="#000000" fill-rule="evenodd" d="{trace(alpha,.5)}"/>',alpha.shape
 def svg(body,box):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str,box))}" width="{box[2]}" height="{box[3]}">{body}</svg>'
 def build(name,path):
  if name=='officer':return svg(officer(path)[0],(55,18,426,418))
  if name=='go':return svg(f'<g transform="rotate(45) translate(-231.5 -232)">{board_art(0,0)[0]}</g><g transform="translate(-206 170) scale(.56)">{board_art(0,1)[0]}</g>',(-210,-140,420,364))
+ if name=='book':
+  book,(h,w)=ink_art(28);return svg(f'<g transform="rotate(180 {w/2} {h/2})">{book}</g>',(0,0,w,h))
  return svg(f'<g transform="rotate(-137) translate(-227 -198)">{board_art(20,0)[0]}</g>',(-190,-215,400,400))
 if __name__=='__main__':
- names=['officer','go','parking']
- with ProcessPoolExecutor(3) as pool:result=dict(zip(names,pool.map(build,names,[sys.argv[1]]*3)))
+ names=['officer','go','parking','book']
+ with ProcessPoolExecutor(4) as pool:result=dict(zip(names,pool.map(build,names,[sys.argv[1]]*4)))
  target=ROOT/'src/reference-assets/traced-artwork.json';target.write_text(json.dumps(result,indent=1)+'\n');print({k:len(v) for k,v in result.items()})

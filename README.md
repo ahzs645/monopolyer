@@ -64,9 +64,9 @@ Space names update immediately. Text retains the source center and rotation, mea
 
 ### Jail and Go to Jail corners
 
-Over the EdgeOPOLY and Northern Health use redrawn vector corners: a straight barred window and an officer traced from a supplied reference image, with every caption centered on the corner’s diagonal and sized to stay clear of the artwork and borders. The campus and Photoshop boards keep the supplied source pixels; choose **Original art → Office window, redrawn** (space 10) or **Go to office officer, redrawn** (space 30) to use the new corners there. The window is drawn in `src/cornerArtwork.js`.
+Over the EdgeOPOLY and Northern Health use redrawn vector corners: a straight barred window and an officer traced from a supplied reference image, with every caption centered on the corner’s diagonal and sized to stay clear of the artwork and borders. The campus and Photoshop boards keep the supplied source pixels; choose **Original art → Office window, redrawn** (space 10) or **Go to office officer, redrawn** (space 30) to use the new corners there. The window is drawn in `src/illustrations.js`.
 
-The standalone PSD extracts of GO, Free Parking, Chance, the jail window and the officer had solid black areas. When these illustrations are chosen for another space or a deed, clean transparent versions are used instead (`src/spaceArtworks.js`). `scripts/trace-standalone-artwork.py` regenerates the traced officer, GO and car; it needs Pillow, NumPy, SciPy and potracer.
+The standalone PSD extracts of GO, Free Parking, Chance, the jail window and the officer had solid black areas. When these illustrations are chosen for another space or a deed, clean transparent versions are used instead (`src/spaceArtworks.js`). The information sign and book are likewise stored upright. A utility’s deed shows the same illustration as its space: the information sign on Student Services and the book on Bookstore, in place of the template’s lightbulb and tap. `scripts/trace-standalone-artwork.py` regenerates the traced officer, GO, car and book; it needs Pillow, NumPy, SciPy and potracer.
 
 Renaming the jail space also renames **Go to …**, and event cards and rules that mention `{{jail}}`. Giving space 30 its own wording unlinks it; naming it “Go to” plus the jail’s name links it again.
 

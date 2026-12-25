@@ -7,6 +7,8 @@ const sources={classic:createBoard('printopoly'),campus:createBoard('campus'),ph
 export const originalArtwork=(board,id)=>sources[board.boardStyle||'studio']?.tiles[id]?.artwork;
 export function usesCustomDeedIcon(board,tile){
  if(tile.customArtwork)return true;
+ // Utility cards show the same illustration as their space.
+ if(tile.kind==='utility'&&tile.artwork&&tile.artwork!=='none')return true;
  const original=sources[board.boardStyle||'studio'].tiles[tile.id];if(tile.artwork&&tile.artwork!=='none')return tile.artwork!==original.artwork;return tile.artwork==='none'||tile.icon!==original.icon||tile.faIcon!==original.faIcon;
 }
 export function iconGeometry(tile){
